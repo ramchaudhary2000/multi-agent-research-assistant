@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+openai
+langgraph
+scikit-learn
+pypdf
+python-docx
+python-multipart
+httpx
