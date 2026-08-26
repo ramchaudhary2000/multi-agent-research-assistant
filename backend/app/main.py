@@ -1,3 +1,6 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -5,7 +8,9 @@ from .workflow import run_research
 from .ingest import extract_text
 
 app=FastAPI(title="ResearchOS v2")
-app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+allowed_origins = [x.strip() for x in os.getenv("FRONTEND_URLS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True,
+                   allow_methods=["*"], allow_headers=["*"])
 
 class ResearchRequest(BaseModel):
     query:str

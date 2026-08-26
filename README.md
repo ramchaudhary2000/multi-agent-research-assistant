@@ -693,6 +693,75 @@ Possible next iterations:
 
 ---
 
+
+# 🌐 Deployment
+
+ResearchOS is designed for a simple production deployment:
+
+```text
+GitHub
+ ├── Frontend → Vercel
+ └── Backend  → Render
+                  ├── OpenAI
+                  └── Tavily
+```
+
+## Deploy Backend to Render
+
+1. Push this repository to GitHub.
+2. Create a new **Web Service** on Render.
+3. Select the GitHub repository.
+4. Render can use the included `render.yaml`, or configure:
+   - Root Directory: `backend`
+   - Build Command: `pip install -r requirements.txt`
+   - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. Add environment variables:
+   ```text
+   OPENAI_API_KEY=your_key
+   OPENAI_MODEL=gpt-4o-mini
+   TAVILY_API_KEY=your_key
+   FRONTEND_URLS=https://YOUR-FRONTEND.vercel.app
+   ```
+6. Deploy.
+7. Verify:
+   ```text
+   https://YOUR-BACKEND.onrender.com/api/health
+   ```
+
+## Deploy Frontend to Vercel
+
+1. Import the same GitHub repository into Vercel.
+2. Set **Root Directory** to:
+   ```text
+   frontend
+   ```
+3. Vercel automatically detects Vite.
+4. Add:
+   ```text
+   VITE_API_URL=https://YOUR-BACKEND.onrender.com
+   ```
+5. Deploy.
+
+The included `frontend/vercel.json` keeps React routes working on refresh.
+
+## After Deployment
+
+Update the Render `FRONTEND_URLS` value to the final Vercel URL:
+
+```text
+FRONTEND_URLS=https://your-final-app.vercel.app
+```
+
+Then redeploy/restart the backend.
+
+### Important security rule
+
+Never put `OPENAI_API_KEY` or `TAVILY_API_KEY` in React/Vite environment variables.
+
+Only the backend should receive those secrets.
+
+`VITE_API_URL` is safe to expose because it contains only the public backend URL.
+
 # 📌 Resume Description
 
 ### Multi-Agent Deep Research Assistant | LLM Engineer Project
